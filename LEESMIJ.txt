@@ -1,0 +1,80 @@
+DOPPLER847 - EME TX-Doppler voor FT-847 / FT-991 met 1296-transverter
+=====================================================================
+
+WAT HET DOET
+De RX-frequentie blijft vast op de skedfrequentie. Bij zenden zet het programma
+de MAIN VFO van de FT-847 op de met Doppler gecorrigeerde TX-frequentie, en
+daarna gaat de sequencer in PTT. De clarifier heb je niet meer nodig.
+
+  Spatiebalk (of de grote knop)  : RX <-> TX
+  Escape                         : meteen terug naar RX
+  Na de maximale zendtijd (standaard 180 s) gaat TX vanzelf uit.
+
+Volgorde bij zenden    : VFO -> TX-frequentie, wachten (150 ms), PTT aan
+Volgorde bij ontvangen : PTT uit, wachten (250 ms), VFO -> RX-frequentie
+Beide wachttijden kun je instellen. Stel ze in op de timing van je sequencer.
+
+  QSO        : TX = sked - (eigen Doppler + Doppler van het tegenstation)
+               -> het tegenstation hoort je op de skedfrequentie
+  Eigen echo : TX = sked - 2 x eigen Doppler
+               -> je eigen echo komt terug op de skedfrequentie
+
+VFO-KNOP
+Tijdens RX leest het programma elke 0,3 s de VFO van de FT-847 uit. Draai je
+aan de knop, dan schuift de skedfrequentie mee en wordt de TX-frequentie
+opnieuw berekend. Tijdens TX wordt de knop genegeerd.
+
+CW-SKIMMER (knop "CW-skimmer")
+Audio van de FT-847 via de geluidskaart (dezelfde ingang als voor WSJT-X).
+- Waterval 200-1800 Hz met ~2 Hz resolutie. "Integratie" middelt lijnen:
+  langzamer scrollen, maar zwakke sporen worden beter zichtbaar.
+- "Signalen zoeken" plaatst zelf decoders op sporen boven de ruis (max. 6).
+  Klik in de waterval om zelf een decoder op een spoor te zetten (blijft staan),
+  rechtsklik om hem weg te halen.
+- Elke decoder gebruikt een smal filter dat aan de seinsnelheid is aangepast,
+  meet de ruis met hetzelfde filter 50 Hz ernaast, en de drempel volgt QSB.
+- wpm: de verwachte snelheid. Met "Auto-snelheid" schat elke decoder het tempo
+  zelf zodra er genoeg duidelijke punten en strepen zijn.
+- Squelch: onder deze signaal/ruis (in het decoderfilter) wordt niets geprint,
+  zodat ruis geen letters oplevert. Lager = gevoeliger maar meer onzin.
+- Tijdens eigen TX decodeert de skimmer niet.
+Verwachting: tot ongeveer -13 dB (in 2500 Hz) zonder fading meestal leesbaar;
+met sterke QSB/libratiefading vallen tekens weg. Op de grens van hoorbaarheid
+blijft het oor beter; de waterval toont het spoor dan nog wel.
+
+EXE MAKEN (Windows 10)
+1. Installeer één keer Python 3.12 van python.org en vink "Add python.exe to PATH" aan.
+2. Pak deze ZIP uit (alle bestanden in dezelfde map houden) en dubbelklik op Maak_EXE.bat.
+3. Na een paar minuten staat Doppler847.exe in dezelfde map, met icoontje.
+   Python heb je daarna niet meer nodig om het programma te gebruiken.
+
+Alternatief zonder Python op de pc: zet de map in een GitHub-repository.
+De workflow in .github bouwt de EXE dan zelf. Je vindt hem onder Actions -> Artifacts.
+
+EERSTE KEER INSTELLEN (knop "Instellingen")
+- Eigen locator: geef 6 tekens op (bv. JO21xx) voor de nauwkeurigheid.
+- CAT-poort / baudrate: dezelfde als in WSJT-X (COM3, 9600).
+- PTT-methode / poort: de lijn die je sequencer stuurt (bv. RTS op COM1).
+- Transverter-LO: 1152 MHz (1296 - 144).
+- LO-correctie (Hz): als je transverter-LO afwijkt, corrigeer je dat hier.
+
+OP DE TRANSCEIVER
+- BREAK-IN UIT. Anders gaat de rig bij een sleuteldruk zelf zenden op de
+  RX-frequentie. Alleen het programma mag via de sequencer TX geven.
+- Clarifier uit.
+- Sluit WSJT-X (of verbreek daar de rig-koppeling): een COM-poort kan maar door
+  één programma tegelijk geopend zijn.
+
+FT-991 / FT-991A
+Kies bij Instellingen "Transceiver" = FT-991. Gebruik de Enhanced COM-poort
+voor CAT en zet baudrate en stopbits gelijk aan het CAT-menu van de rig.
+PTT kan via CAT (TX1/TX0) of via RTS/DTR op de Standard COM-poort, of via de
+lijn die je sequencer stuurt. Ook bij de FT-991 zet het programma VFO-A om bij
+TX, net als bij de FT-847: geen split nodig.
+
+EERST TESTEN
+Kies "Eigen echo", zend een korte CW-reeks en luister of je echo op de
+skedfrequentie terugkomt. Zo controleer je de richting van de correctie en de
+LO-correctie.
+
+Instellingen worden bewaard in %APPDATA%\Doppler847\config.json

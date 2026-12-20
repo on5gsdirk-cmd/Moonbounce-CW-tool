@@ -1,0 +1,23 @@
+name: Doppler847 EXE bouwen
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller pyserial skyfield skyfield-data numpy sounddevice
+      - run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name Doppler847 --icon doppler847.ico
+          --add-data "doppler847.ico;."
+          --collect-data skyfield --collect-data skyfield_data --hidden-import sounddevice --collect-all _sounddevice_data
+          doppler847.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Doppler847
+          path: dist/Doppler847.exe
